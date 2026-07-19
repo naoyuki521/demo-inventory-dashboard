@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>在庫管理システム ｜ 画面サンプル（デモ）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f6;
+    --panel:#ffffff;
+    --ink:#16202e;
+    --ink-mid:#4a5a70;
+    --ink-soft:#8494a8;
+    --line:#e2e8f1;
+    --line-soft:#eef2f7;
+    --brand:#1668d6;
+    --brand-deep:#0f4fa8;
+    --brand-wash:#e8f1fd;
+    --sky:#3d8bf2;
+    --nav:#0f2036;
+    --nav-deep:#0a1626;
+    --nav-line:rgba(255,255,255,.09);
+    --nav-ink:#aebccf;
+    --nav-ink-soft:#6c7d95;
+    --ok:#1f9d68;
+    --ok-wash:#e5f5ee;
+    --warn:#d98016;
+    --warn-wash:#fdf1e0;
+    --danger:#d64545;
+    --danger-wash:#fbe9e9;
+    --radius:12px;
+    --shadow:0 1px 2px rgba(16,32,54,.04),0 8px 24px -16px rgba(16,32,54,.24);
+    --shadow-sm:0 1px 2px rgba(16,32,54,.06);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:"IBM Plex Sans JP","Zen Kaku Gothic New",sans-serif;
+    background:var(--bg);color:var(--ink);
+    font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:"IBM Plex Mono",monospace;font-feature-settings:"tnum"}
+
+  /* ============ shell ============ */
+  .app{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+
+  /* ============ sidebar ============ */
+  .side{
+    background:linear-gradient(180deg,var(--nav) 0%,var(--nav-deep) 100%);
+    color:var(--nav-ink);display:flex;flex-direction:column;
+    position:sticky;top:0;height:100vh;
+  }
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    padding:20px 20px 18px;border-bottom:1px solid var(--nav-line);
+  }
+  .brand .mark{
+    width:34px;height:34px;border-radius:9px;flex:none;
+    background:linear-gradient(135deg,var(--sky),var(--brand-deep));
+    display:grid;place-items:center;box-shadow:0 4px 12px -4px rgba(22,104,214,.6);
+  }
+  .brand .mark svg{width:19px;height:19px}
+  .brand .name{font-weight:700;color:#fff;font-size:15px;letter-spacing:.02em;line-height:1.25}
+  .brand .name span{display:block;font-size:10.5px;color:var(--nav-ink-soft);font-weight:500;letter-spacing:.14em}
+
+  .nav{padding:14px 12px;flex:1;overflow-y:auto}
+  .nav .grp{
+    font-size:10.5px;letter-spacing:.13em;color:var(--nav-ink-soft);
+    padding:14px 10px 7px;font-weight:600;
+  }
+  .nav a{
+    display:flex;align-items:center;gap:11px;
+    padding:9px 11px;border-radius:9px;color:var(--nav-ink);
+    text-decoration:none;font-size:13.5px;font-weight:500;cursor:pointer;
+    transition:background .15s,color .15s;margin-bottom:1px;
+  }
+  .nav a svg{width:17px;height:17px;flex:none;opacity:.85}
+  .nav a:hover{background:rgba(255,255,255,.05);color:#e8eef6}
+  .nav a.on{background:var(--brand);color:#fff;box-shadow:0 4px 12px -4px rgba(22,104,214,.7)}
+  .nav a.on svg{opacity:1}
+  .nav a .badge{
+    margin-left:auto;background:var(--danger);color:#fff;font-size:10.5px;
+    font-weight:700;padding:1px 6px;border-radius:20px;min-width:18px;text-align:center;
+  }
+  .nav a.on .badge{background:rgba(255,255,255,.25)}
+  .side-foot{
+    padding:13px 18px;border-top:1px solid var(--nav-line);
+    display:flex;align-items:center;gap:10px;
+  }
+  .side-foot .ava{
+    width:32px;height:32px;border-radius:50%;flex:none;
+    background:linear-gradient(135deg,#3d8bf2,#0f4fa8);color:#fff;
+    display:grid;place-items:center;font-weight:600;font-size:13px;
+  }
+  .side-foot .who{line-height:1.3;overflow:hidden}
+  .side-foot .who b{color:#e8eef6;font-size:12.5px;font-weight:600;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  .side-foot .who span{color:var(--nav-ink-soft);font-size:11px}
+
+  /* ============ main ============ */
+  .main{display:flex;flex-direction:column;min-width:0}
+  .top{
+    background:var(--panel);border-bottom:1px solid var(--line);
+    padding:0 28px;height:60px;display:flex;align-items:center;gap:18px;
+    position:sticky;top:0;z-index:20;
+  }
+  .top .crumb{font-size:12.5px;color:var(--ink-soft)}
+  .top .crumb b{color:var(--ink-mid);font-weight:600}
+  .top h1{font-size:16px;font-weight:700;letter-spacing:.01em}
+  .top .search{
+    margin-left:auto;position:relative;
+  }
+  .top .search input{
+    width:230px;border:1px solid var(--line);background:var(--bg);
+    border-radius:8px;padding:7px 11px 7px 32px;font-size:13px;font-family:inherit;
+    color:var(--ink);transition:.15s;
+  }
+  .top .search input:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px var(--brand-wash);width:250px}
+  .top .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--ink-soft)}
+  .top .bell{
+    width:36px;height:36px;border-radius:8px;border:1px solid var(--line);
+    background:#fff;display:grid;place-items:center;cursor:pointer;position:relative;color:var(--ink-mid);
+  }
+  .top .bell:hover{background:var(--bg)}
+  .top .bell svg{width:17px;height:17px}
+  .top .bell::after{content:"";position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--danger);border:1.5px solid #fff}
+
+  .view{padding:26px 28px 40px;display:none;animation:fade .3s ease}
+  .view.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .page-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+  .page-head .pt{font-size:20px;font-weight:700;letter-spacing:.01em}
+  .page-head .ps{font-size:12.5px;color:var(--ink-soft);margin-top:2px}
+  .page-head .spacer{margin-left:auto}
+
+  /* buttons */
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+    font-family:inherit;font-size:13px;font-weight:600;
+    padding:8px 15px;border-radius:8px;border:1px solid var(--line);
+    background:#fff;color:var(--ink-mid);transition:.15s;white-space:nowrap;
+  }
+  .btn svg{width:15px;height:15px}
+  .btn:hover{background:var(--bg);border-color:#d2dbe8}
+  .btn-primary{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 4px 12px -5px rgba(22,104,214,.65)}
+  .btn-primary:hover{background:var(--brand-deep);border-color:var(--brand-deep)}
+
+  /* ============ kpi cards ============ */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+  .kpi{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:17px 18px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+  }
+  .kpi .ic{
+    width:36px;height:36px;border-radius:9px;display:grid;place-items:center;margin-bottom:13px;
+  }
+  .kpi .ic svg{width:19px;height:19px}
+  .kpi.b1 .ic{background:var(--brand-wash);color:var(--brand)}
+  .kpi.b2 .ic{background:var(--ok-wash);color:var(--ok)}
+  .kpi.b3 .ic{background:var(--warn-wash);color:var(--warn)}
+  .kpi.b4 .ic{background:var(--danger-wash);color:var(--danger)}
+  .kpi .lab{font-size:12px;color:var(--ink-soft);font-weight:500}
+  .kpi .val{font-size:25px;font-weight:700;letter-spacing:-.01em;margin-top:3px;line-height:1.1}
+  .kpi .val small{font-size:13px;color:var(--ink-soft);font-weight:500;margin-left:2px}
+  .kpi .sub{font-size:11.5px;margin-top:7px;display:flex;align-items:center;gap:4px}
+  .kpi .sub.up{color:var(--ok)}
+  .kpi .sub.down{color:var(--danger)}
+  .kpi .sub.flat{color:var(--ink-soft)}
+
+  /* ============ grid layout ============ */
+  .cols{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
+
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow-sm);overflow:hidden;
+  }
+  .card-h{
+    padding:15px 18px;border-bottom:1px solid var(--line-soft);
+    display:flex;align-items:center;gap:10px;
+  }
+  .card-h .ct{font-size:14px;font-weight:700}
+  .card-h .cs{font-size:11.5px;color:var(--ink-soft)}
+  .card-h .link{margin-left:auto;font-size:12px;color:var(--brand);text-decoration:none;font-weight:600;cursor:pointer}
+  .card-h .link:hover{text-decoration:underline}
+  .card-b{padding:6px 0}
+  .card-b.pad{padding:18px}
+
+  /* ============ table ============ */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{
+    text-align:left;font-size:11px;letter-spacing:.04em;color:var(--ink-soft);
+    font-weight:600;padding:9px 18px;border-bottom:1px solid var(--line);text-transform:uppercase;
+    white-space:nowrap;
+  }
+  thead th.r,tbody td.r{text-align:right}
+  thead th.c,tbody td.c{text-align:center}
+  tbody td{padding:11px 18px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr{transition:background .12s;cursor:default}
+  tbody tr:hover{background:var(--brand-wash)}
+  .sku{color:var(--ink-soft);font-size:12px}
+  .pname{font-weight:600;color:var(--ink)}
+  .pcat{display:inline-block;font-size:11px;color:var(--ink-mid);background:var(--bg);border:1px solid var(--line);padding:1px 8px;border-radius:20px}
+
+  .qty{font-weight:600}
+  .bar{height:5px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:5px;width:88px}
+  .bar i{display:block;height:100%;border-radius:4px}
+
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;
+    padding:2px 9px;border-radius:20px;white-space:nowrap;
+  }
+  .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .pill.ok{color:var(--ok);background:var(--ok-wash)}
+  .pill.warn{color:var(--warn);background:var(--warn-wash)}
+  .pill.danger{color:var(--danger);background:var(--danger-wash)}
+  .pill.in{color:var(--ok);background:var(--ok-wash)}
+  .pill.out{color:var(--brand);background:var(--brand-wash)}
+
+  /* activity list */
+  .feed{padding:4px 0}
+  .fitem{display:flex;gap:12px;padding:11px 18px;border-bottom:1px solid var(--line-soft);align-items:flex-start}
+  .fitem:last-child{border-bottom:none}
+  .fic{width:30px;height:30px;border-radius:8px;flex:none;display:grid;place-items:center;margin-top:1px}
+  .fic svg{width:15px;height:15px}
+  .fic.in{background:var(--ok-wash);color:var(--ok)}
+  .fic.out{background:var(--brand-wash);color:var(--brand)}
+  .fic.edit{background:var(--bg);color:var(--ink-mid)}
+  .fbody{flex:1;min-width:0}
+  .fbody .ft{font-size:13px;line-height:1.45}
+  .fbody .ft b{font-weight:600}
+  .fbody .fm{font-size:11.5px;color:var(--ink-soft);margin-top:1px}
+  .fbody .fq{font-weight:600}
+  .fq.plus{color:var(--ok)}.fq.minus{color:var(--brand)}
+
+  /* alert rows */
+  .alert-row{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line-soft)}
+  .alert-row:last-child{border-bottom:none}
+  .alert-row .adot{width:8px;height:8px;border-radius:50%;flex:none}
+  .alert-row .an{font-weight:600;font-size:13px}
+  .alert-row .as{font-size:11.5px;color:var(--ink-soft)}
+  .alert-row .aq{margin-left:auto;text-align:right;white-space:nowrap}
+  .alert-row .aq b{font-size:14px}
+  .alert-row .aq span{display:block;font-size:11px;color:var(--ink-soft)}
+
+  /* filters bar */
+  .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+  .toolbar .fsearch{position:relative;flex:1;min-width:180px;max-width:320px}
+  .toolbar .fsearch input{width:100%;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 11px 8px 33px;font-size:13px;font-family:inherit}
+  .toolbar .fsearch input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-wash)}
+  .toolbar .fsearch svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--ink-soft)}
+  .chip{
+    font-size:12.5px;font-weight:500;padding:7px 13px;border-radius:8px;border:1px solid var(--line);
+    background:#fff;color:var(--ink-mid);cursor:pointer;transition:.15s;
+  }
+  .chip:hover{background:var(--bg)}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  /* segmented / small ui bits */
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .seg button{border:none;background:#fff;font-family:inherit;font-size:12.5px;font-weight:500;padding:7px 13px;cursor:pointer;color:var(--ink-mid);border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:none}
+  .seg button.on{background:var(--brand-wash);color:var(--brand);font-weight:600}
+
+  /* mini chart (pure css bars) */
+  .chart{display:flex;align-items:flex-end;gap:10px;height:150px;padding:16px 18px 8px}
+  .chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+  .chart .stack{width:100%;max-width:34px;display:flex;flex-direction:column-reverse;border-radius:5px 5px 0 0;overflow:hidden}
+  .chart .stack i{display:block;width:100%}
+  .chart .stack i.in{background:var(--ok)}
+  .chart .stack i.out{background:var(--sky)}
+  .chart .cl{font-size:11px;color:var(--ink-soft)}
+  .legend{display:flex;gap:16px;padding:0 18px 14px;font-size:11.5px;color:var(--ink-mid)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend span::before{content:"";width:9px;height:9px;border-radius:3px}
+  .legend .l-in::before{background:var(--ok)}
+  .legend .l-out::before{background:var(--sky)}
+
+  /* csv drop */
+  .drop{
+    border:1.5px dashed #c4d2e4;border-radius:var(--radius);background:var(--brand-wash);
+    padding:34px 24px;text-align:center;color:var(--ink-mid);
+  }
+  .drop svg{width:34px;height:34px;color:var(--brand);margin-bottom:10px}
+  .drop b{display:block;font-size:14px;color:var(--ink);margin-bottom:3px}
+  .drop small{font-size:12px;color:var(--ink-soft)}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+  .step{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .step .sn{width:24px;height:24px;border-radius:7px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;margin-bottom:9px}
+  .step b{font-size:13px}
+  .step p{font-size:11.5px;color:var(--ink-soft);margin-top:2px}
+
+  /* roles */
+  .role-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .role{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .role .rh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .role .rh .ri{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:#fff}
+  .role .rh b{font-size:14px}
+  .role .rh span{font-size:11.5px;color:var(--ink-soft);display:block}
+  .perm{display:flex;align-items:center;gap:9px;font-size:12.5px;padding:6px 0;border-top:1px solid var(--line-soft);color:var(--ink-mid)}
+  .perm svg{width:15px;height:15px;flex:none}
+  .perm.y{color:var(--ink)}
+  .perm.y svg{color:var(--ok)}
+  .perm.n{color:var(--ink-soft)}
+  .perm.n svg{color:var(--ink-soft);opacity:.5}
+
+  .note{
+    margin:22px 28px 0;background:#fff;border:1px solid var(--line);border-left:3px solid var(--brand);
+    border-radius:8px;padding:13px 16px;font-size:12.5px;color:var(--ink-mid);display:flex;gap:10px;align-items:flex-start;
+  }
+  .note svg{width:17px;height:17px;color:var(--brand);flex:none;margin-top:1px}
+
+  /* demo ribbon */
+  .ribbon{
+    position:fixed;bottom:16px;right:16px;z-index:50;
+    background:var(--nav);color:#fff;font-size:12px;font-weight:500;
+    padding:9px 15px;border-radius:22px;box-shadow:0 10px 30px -8px rgba(10,22,38,.5);
+    display:flex;align-items:center;gap:8px;
+  }
+  .ribbon::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sky);box-shadow:0 0 0 3px rgba(61,139,242,.3)}
+
+  @media(max-width:1080px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .cols{grid-template-columns:1fr}
+    .role-grid{grid-template-columns:1fr}
+  }
+  @media(max-width:720px){
+    .app{grid-template-columns:1fr}
+    .side{position:fixed;left:0;top:0;z-index:100;width:236px;transform:translateX(-100%);transition:transform .25s}
+    .side.open{transform:none}
+    .top .search input{width:150px}
+    .top .search input:focus{width:170px}
+    .steps{grid-template-columns:1fr}
+    .hamb{display:grid!important}
+  }
+  .hamb{display:none;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:#fff;place-items:center;cursor:pointer}
+  .hamb svg{width:18px;height:18px;color:var(--ink-mid)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="side" id="side">
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V21H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+      </div>
+      <div class="name">在庫管理システム<span>INVENTORY</span></div>
+    </div>
+
+    <nav class="nav">
+      <div class="grp">メイン</div>
+      <a class="on" data-view="dash">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        ダッシュボード
+      </a>
+      <a data-view="products">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        商品マスタ
+      </a>
+      <a data-view="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+        入出庫履歴
+      </a>
+      <a data-view="alerts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        在庫アラート
+        <span class="badge">4</span>
+      </a>
+      <div class="grp">運用</div>
+      <a data-view="csv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h2"/><path d="M8 17h5"/></svg>
+        CSV入出力
+      </a>
+      <a data-view="roles">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>
+        ユーザー・権限
+      </a>
+      <a data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 2h-.4a2 2 0 0 0-2 2 1.7 1.7 0 0 1-2.5 1.4 2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7 1.7 1.7 0 0 1 0 3 2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7A1.7 1.7 0 0 1 9.8 20a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2 1.7 1.7 0 0 1 2.5-1.4 2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7 1.7 1.7 0 0 1 0-3 2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7A1.7 1.7 0 0 1 14.2 4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        設定
+      </a>
+    </nav>
+
+    <div class="side-foot">
+      <div class="ava">T</div>
+      <div class="who"><b>田中 管理者</b><span>システム管理者</span></div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+    <header class="top">
+      <button class="hamb" id="hamb" aria-label="メニュー"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg></button>
+      <div>
+        <div class="crumb"><b>在庫管理</b> ／ <span id="crumb">ダッシュボード</span></div>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" placeholder="商品名・SKUで検索" aria-label="検索">
+      </div>
+      <button class="bell" aria-label="通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
+    </header>
+
+    <!-- ===== DASHBOARD ===== -->
+    <section class="view on" id="v-dash">
+      <div class="page-head">
+        <div>
+          <div class="pt">ダッシュボード</div>
+          <div class="ps">2026年7月19日（土）時点 ／ 全倉庫</div>
+        </div>
+        <div class="spacer"></div>
+        <div class="seg">
+          <button>今日</button>
+          <button class="on">今週</button>
+          <button>今月</button>
+        </div>
+        <button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.8 1 6.4 2.6"/><path d="M21 3v6h-6"/></svg>更新</button>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi b1">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></div>
+          <div class="lab">総SKU数</div>
+          <div class="val">1,248</div>
+          <div class="sub up"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M17 7H8M17 7v9"/></svg>今週 +12 件</div>
+        </div>
+        <div class="kpi b2">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
+          <div class="lab">総在庫数</div>
+          <div class="val">38,910<small>点</small></div>
+          <div class="sub up"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M17 7H8M17 7v9"/></svg>今週 +3.4%</div>
+        </div>
+        <div class="kpi b3">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></div>
+          <div class="lab">在庫僅少</div>
+          <div class="val">18<small>SKU</small></div>
+          <div class="sub down"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7 17 17M17 17V8M17 17H8"/></svg>要発注 4 件</div>
+        </div>
+        <div class="kpi b4">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg></div>
+          <div class="lab">欠品</div>
+          <div class="val">3<small>SKU</small></div>
+          <div class="sub flat">前週から横ばい</div>
+        </div>
+      </div>
+
+      <div class="cols">
+        <div class="card">
+          <div class="card-h">
+            <div><div class="ct">入出庫の推移</div></div>
+            <a class="link" data-view="history">履歴を見る →</a>
+          </div>
+          <div class="chart">
+            <div class="col"><div class="stack" style="height:52%"><i class="in" style="height:60%"></i><i class="out" style="height:40%"></i></div><div class="cl">月</div></div>
+            <div class="col"><div class="stack" style="height:70%"><i class="in" style="height:52%"></i><i class="out" style="height:48%"></i></div><div class="cl">火</div></div>
+            <div class="col"><div class="stack" style="height:44%"><i class="in" style="height:70%"></i><i class="out" style="height:30%"></i></div><div class="cl">水</div></div>
+            <div class="col"><div class="stack" style="height:86%"><i class="in" style="height:44%"></i><i class="out" style="height:56%"></i></div><div class="cl">木</div></div>
+            <div class="col"><div class="stack" style="height:64%"><i class="in" style="height:58%"></i><i class="out" style="height:42%"></i></div><div class="cl">金</div></div>
+            <div class="col"><div class="stack" style="height:96%"><i class="in" style="height:38%"></i><i class="out" style="height:62%"></i></div><div class="cl">土</div></div>
+            <div class="col"><div class="stack" style="height:34%"><i class="in" style="height:66%"></i><i class="out" style="height:34%"></i></div><div class="cl">日</div></div>
+          </div>
+          <div class="legend"><span class="l-in">入庫</span><span class="l-out">出庫</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">
+            <div><div class="ct">在庫アラート</div></div>
+            <a class="link" data-view="alerts">すべて →</a>
+          </div>
+          <div class="card-b">
+            <div class="alert-row">
+              <span class="adot" style="background:var(--danger)"></span>
+              <div><div class="an">オーガニックコットンタオル</div><div class="as">TWL-3300 ／ 日用品</div></div>
+              <div class="aq"><b style="color:var(--danger)">0</b><span>欠品</span></div>
+            </div>
+            <div class="alert-row">
+              <span class="adot" style="background:var(--warn)"></span>
+              <div><div class="an">ステンレスマグカップ 350ml</div><div class="as">MUG-1120 ／ キッチン</div></div>
+              <div class="aq"><b style="color:var(--warn)">6</b><span>下限 20</span></div>
+            </div>
+            <div class="alert-row">
+              <span class="adot" style="background:var(--warn)"></span>
+              <div><div class="an">アロマディフューザー 木目</div><div class="as">ARM-0450 ／ 生活雑貨</div></div>
+              <div class="aq"><b style="color:var(--warn)">9</b><span>下限 25</span></div>
+            </div>
+            <div class="alert-row">
+              <span class="adot" style="background:var(--warn)"></span>
+              <div><div class="an">帆布トートバッグ ネイビー</div><div class="as">BAG-2210 ／ ファッション雑貨</div></div>
+              <div class="aq"><b style="color:var(--warn)">11</b><span>下限 30</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-h">
+          <div><div class="ct">最近の入出庫</div></div>
+          <a class="link" data-view="history">入出庫履歴 →</a>
+        </div>
+        <div class="feed">
+          <div class="fitem">
+            <div class="fic out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+            <div class="fbody"><div class="ft"><b>ステンレスマグカップ 350ml</b> を出庫 <span class="fq minus">−14</span></div><div class="fm">受注出荷 #SO-20714 ／ 田中 ／ 10分前</div></div>
+          </div>
+          <div class="fitem">
+            <div class="fic in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+            <div class="fbody"><div class="ft"><b>キャンバス地クッションカバー</b> を入庫 <span class="fq plus">+120</span></div><div class="fm">仕入入荷 #PO-4471 ／ 佐藤 ／ 42分前</div></div>
+          </div>
+          <div class="fitem">
+            <div class="fic in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+            <div class="fbody"><div class="ft"><b>竹製カッティングボード L</b> を入庫 <span class="fq plus">+60</span></div><div class="fm">仕入入荷 #PO-4470 ／ 佐藤 ／ 1時間前</div></div>
+          </div>
+          <div class="fitem">
+            <div class="fic out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+            <div class="fbody"><div class="ft"><b>帆布トートバッグ ネイビー</b> を出庫 <span class="fq minus">−8</span></div><div class="fm">受注出荷 #SO-20713 ／ 田中 ／ 2時間前</div></div>
+          </div>
+          <div class="fitem">
+            <div class="fic edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></div>
+            <div class="fbody"><div class="ft"><b>アロマディフューザー 木目</b> の在庫下限を編集 <span class="fm" style="display:inline">20 → 25</span></div><div class="fm">マスタ更新 ／ 田中 ／ 3時間前</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PRODUCTS ===== -->
+    <section class="view" id="v-products">
+      <div class="page-head">
+        <div>
+          <div class="pt">商品マスタ</div>
+          <div class="ps">1,248 SKU 登録済み</div>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>CSV出力</button>
+        <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>商品を登録</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="fsearch">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" placeholder="商品名・SKUで検索">
+        </div>
+        <button class="chip on">すべて</button>
+        <button class="chip">キッチン</button>
+        <button class="chip">日用品</button>
+        <button class="chip">生活雑貨</button>
+        <button class="chip">ファッション雑貨</button>
+        <button class="btn" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 3H2l8 9.5V19l4 2v-8.5z"/></svg>絞り込み</button>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>商品名 / SKU</th>
+              <th>カテゴリ</th>
+              <th class="r">在庫数</th>
+              <th>在庫状況</th>
+              <th class="r">下限</th>
+              <th class="r">単価</th>
+              <th class="c">状態</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="pname">ステンレスマグカップ 350ml</div><div class="sku mono">MUG-1120</div></td>
+              <td><span class="pcat">キッチン</span></td>
+              <td class="r"><span class="qty" style="color:var(--warn)">6</span></td>
+              <td><div class="bar"><i style="width:18%;background:var(--warn)"></i></div></td>
+              <td class="r mono">20</td>
+              <td class="r mono">¥1,480</td>
+              <td class="c"><span class="pill warn">僅少</span></td>
+            </tr>
+            <tr>
+              <td><div class="pname">オーガニックコットンタオル</div><div class="sku mono">TWL-3300</div></td>
+              <td><span class="pcat">日用品</span></td>
+              <td class="r"><span class="qty" style="color:var(--danger)">0</span></td>
+              <td><div class="bar"><i style="width:2%;background:var(--danger)"></i></div></td>
+              <td class="r mono">40</td>
+              <td class="r mono">¥980</td>
+              <td class="c"><span class="pill danger">欠品</span></td>
+            </tr>
+            <tr>
+              <td><div class="pname">竹製カッティングボード L</div><div class="sku mono">CBD-0870</div></td>
+              <td><span class="pcat">キッチン</span></td>
+              <td class="r"><span class="qty">142</span></td>
+              <td><div class="bar"><i style="width:78%;background:var(--ok)"></i></div></td>
+              <td class="r mono">30</td>
+              <td class="r mono">¥2,200</td>
+              <td class="c"><span class="pill ok">適正</span></td>
+            </tr>
+            <tr>
+              <td><div class="pname">帆布トートバッグ ネイビー</div><div class="sku mono">BAG-2210</div></td>
+              <td><span class="pcat">ファッション雑貨</span></td>
+              <td class="r"><span class="qty" style="color:var(--warn)">11</span></td>
+              <td><div class="bar"><i style="width:22%;background:var(--warn)"></i></div></td>
+              <td class="r mono">30</td>
+              <td class="r mono">¥3,300</td>
+              <td class="c"><span class="pill warn">僅少</span></td>
+            </tr>
+            <tr>
+              <td><div class="pname">アロマディフューザー 木目</div><div class="sku mono">ARM-0450</div></td>
+              <td><span class="pcat">生活雑貨</span></td>
+              <td class="r"><span class="qty" style="color:var(--warn)">9</span></td>
+              <td><div class="bar"><i style="width:20%;background:var(--warn)"></i></div></td>
+              <td class="r mono">25</td>
+              <td class="r mono">¥4,180</td>
+              <td class="c"><span class="pill warn">僅少</span></td>
+            </tr>
+            <tr>
+              <td><div class="pname">キャンバス地クッションカバー</div><div class="sku mono">CSH-1980</div></td>
+              <td><span class="pcat">生活雑貨</span></td>
+              <td class="r"><span class="qty">320</span></td>
+              <td><div class="bar"><i style="width:90%;background:var(--ok)"></i></div></td>
+              <td class="r mono">50</td>
+              <td class="r mono">¥1,760</td>
+              <td class="c"><span class="pill ok">適正</span></td>
+            </tr>
+            <tr>
+              <td><div class="pname">陶器製 花瓶 S</div><div class="sku mono">VAS-0610</div></td>
+              <td><span class="pcat">生活雑貨</span></td>
+              <td class="r"><span class="qty">88</span></td>
+              <td><div class="bar"><i style="width:62%;background:var(--ok)"></i></div></td>
+              <td class="r mono">20</td>
+              <td class="r mono">¥2,640</td>
+              <td class="c"><span class="pill ok">適正</span></td>
+            </tr>
+            <tr>
+              <td><div class="pname">ステンレスボトル 500ml</div><div class="sku mono">BTL-0500</div></td>
+              <td><span class="pcat">キッチン</span></td>
+              <td class="r"><span class="qty">205</span></td>
+              <td><div class="bar"><i style="width:84%;background:var(--ok)"></i></div></td>
+              <td class="r mono">40</td>
+              <td class="r mono">¥2,980</td>
+              <td class="c"><span class="pill ok">適正</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== HISTORY ===== -->
+    <section class="view" id="v-history">
+      <div class="page-head">
+        <div>
+          <div class="pt">入出庫履歴</div>
+          <div class="ps">直近の入出庫トランザクション</div>
+        </div>
+        <div class="spacer"></div>
+        <div class="seg">
+          <button class="on">すべて</button>
+          <button>入庫</button>
+          <button>出庫</button>
+        </div>
+        <button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>CSV出力</button>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>日時</th>
+              <th>区分</th>
+              <th>商品名 / SKU</th>
+              <th class="r">数量</th>
+              <th class="r">在庫（後）</th>
+              <th>伝票</th>
+              <th>担当</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">07/19 14:22</td>
+              <td><span class="pill out">出庫</span></td>
+              <td><div class="pname">ステンレスマグカップ 350ml</div><div class="sku mono">MUG-1120</div></td>
+              <td class="r mono" style="color:var(--brand)">−14</td>
+              <td class="r mono">6</td>
+              <td class="mono">SO-20714</td>
+              <td>田中</td>
+            </tr>
+            <tr>
+              <td class="mono">07/19 13:40</td>
+              <td><span class="pill in">入庫</span></td>
+              <td><div class="pname">キャンバス地クッションカバー</div><div class="sku mono">CSH-1980</div></td>
+              <td class="r mono" style="color:var(--ok)">+120</td>
+              <td class="r mono">320</td>
+              <td class="mono">PO-4471</td>
+              <td>佐藤</td>
+            </tr>
+            <tr>
+              <td class="mono">07/19 13:05</td>
+              <td><span class="pill in">入庫</span></td>
+              <td><div class="pname">竹製カッティングボード L</div><div class="sku mono">CBD-0870</div></td>
+              <td class="r mono" style="color:var(--ok)">+60</td>
+              <td class="r mono">142</td>
+              <td class="mono">PO-4470</td>
+              <td>佐藤</td>
+            </tr>
+            <tr>
+              <td class="mono">07/19 11:48</td>
+              <td><span class="pill out">出庫</span></td>
+              <td><div class="pname">帆布トートバッグ ネイビー</div><div class="sku mono">BAG-2210</div></td>
+              <td class="r mono" style="color:var(--brand)">−8</td>
+              <td class="r mono">11</td>
+              <td class="mono">SO-20713</td>
+              <td>田中</td>
+            </tr>
+            <tr>
+              <td class="mono">07/19 10:31</td>
+              <td><span class="pill out">出庫</span></td>
+              <td><div class="pname">ステンレスボトル 500ml</div><div class="sku mono">BTL-0500</div></td>
+              <td class="r mono" style="color:var(--brand)">−25</td>
+              <td class="r mono">205</td>
+              <td class="mono">SO-20712</td>
+              <td>鈴木</td>
+            </tr>
+            <tr>
+              <td class="mono">07/18 17:12</td>
+              <td><span class="pill in">入庫</span></td>
+              <td><div class="pname">陶器製 花瓶 S</div><div class="sku mono">VAS-0610</div></td>
+              <td class="r mono" style="color:var(--ok)">+40</td>
+              <td class="r mono">88</td>
+              <td class="mono">PO-4469</td>
+              <td>佐藤</td>
+            </tr>
+            <tr>
+              <td class="mono">07/18 15:55</td>
+              <td><span class="pill out">出庫</span></td>
+              <td><div class="pname">アロマディフューザー 木目</div><div class="sku mono">ARM-0450</div></td>
+              <td class="r mono" style="color:var(--brand)">−16</td>
+              <td class="r mono">9</td>
+              <td class="mono">SO-20711</td>
+              <td>田中</td>
+            </tr>
+            <tr>
+              <td class="mono">07/18 14:20</td>
+              <td><span class="pill out">出庫</span></td>
+              <td><div class="pname">オーガニックコットンタオル</div><div class="sku mono">TWL-3300</div></td>
+              <td class="r mono" style="color:var(--brand)">−32</td>
+              <td class="r mono">0</td>
+              <td class="mono">SO-20710</td>
+              <td>鈴木</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== ALERTS ===== -->
+    <section class="view" id="v-alerts">
+      <div class="page-head">
+        <div>
+          <div class="pt">在庫アラート</div>
+          <div class="ps">下限を下回った商品と、発注のおすすめ</div>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/></svg>発注リストを出力</button>
+      </div>
+
+      <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+        <div class="kpi b4">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg></div>
+          <div class="lab">欠品</div>
+          <div class="val">3<small>SKU</small></div>
+          <div class="sub down">即発注が必要</div>
+        </div>
+        <div class="kpi b3">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></div>
+          <div class="lab">在庫僅少</div>
+          <div class="val">15<small>SKU</small></div>
+          <div class="sub flat">下限に接近</div>
+        </div>
+        <div class="kpi b1">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>
+          <div class="lab">発注推奨点数</div>
+          <div class="val">412<small>点</small></div>
+          <div class="sub flat">下限×2 で試算</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><div class="ct">アラート一覧</div><div class="cs">下限を下回った順</div></div>
+        <table>
+          <thead>
+            <tr><th>商品名 / SKU</th><th>カテゴリ</th><th class="r">現在庫</th><th class="r">下限</th><th class="r">推奨発注</th><th class="c">状態</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="pname">オーガニックコットンタオル</div><div class="sku mono">TWL-3300</div></td>
+              <td><span class="pcat">日用品</span></td>
+              <td class="r mono" style="color:var(--danger);font-weight:600">0</td>
+              <td class="r mono">40</td>
+              <td class="r mono">80</td>
+              <td class="c"><span class="pill danger">欠品</span></td>
+              <td class="r"><button class="btn" style="padding:5px 11px">発注</button></td>
+            </tr>
+            <tr>
+              <td><div class="pname">ステンレスマグカップ 350ml</div><div class="sku mono">MUG-1120</div></td>
+              <td><span class="pcat">キッチン</span></td>
+              <td class="r mono" style="color:var(--warn);font-weight:600">6</td>
+              <td class="r mono">20</td>
+              <td class="r mono">40</td>
+              <td class="c"><span class="pill warn">僅少</span></td>
+              <td class="r"><button class="btn" style="padding:5px 11px">発注</button></td>
+            </tr>
+            <tr>
+              <td><div class="pname">アロマディフューザー 木目</div><div class="sku mono">ARM-0450</div></td>
+              <td><span class="pcat">生活雑貨</span></td>
+              <td class="r mono" style="color:var(--warn);font-weight:600">9</td>
+              <td class="r mono">25</td>
+              <td class="r mono">50</td>
+              <td class="c"><span class="pill warn">僅少</span></td>
+              <td class="r"><button class="btn" style="padding:5px 11px">発注</button></td>
+            </tr>
+            <tr>
+              <td><div class="pname">帆布トートバッグ ネイビー</div><div class="sku mono">BAG-2210</div></td>
+              <td><span class="pcat">ファッション雑貨</span></td>
+              <td class="r mono" style="color:var(--warn);font-weight:600">11</td>
+              <td class="r mono">30</td>
+              <td class="r mono">60</td>
+              <td class="c"><span class="pill warn">僅少</span></td>
+              <td class="r"><button class="btn" style="padding:5px 11px">発注</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== CSV ===== -->
+    <section class="view" id="v-csv">
+      <div class="page-head">
+        <div>
+          <div class="pt">CSV入出力</div>
+          <div class="ps">商品マスタ・在庫の一括登録／書き出し</div>
+        </div>
+      </div>
+
+      <div class="cols">
+        <div class="card card-b pad">
+          <div class="ct" style="font-size:14px;font-weight:700;margin-bottom:4px">CSVインポート</div>
+          <div class="cs" style="font-size:12px;color:var(--ink-soft);margin-bottom:16px">商品マスタや在庫数を一括で取り込みます</div>
+          <div class="drop">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+            <b>CSVファイルをドラッグ＆ドロップ</b>
+            <small>または クリックして選択（.csv／最大10MB）</small>
+          </div>
+          <div class="steps">
+            <div class="step"><div class="sn">1</div><b>雛形をダウンロード</b><p>列の並びが決まったテンプレートを配布</p></div>
+            <div class="step"><div class="sn">2</div><b>取込プレビュー</b><p>登録前にエラー行を検出して確認</p></div>
+            <div class="step"><div class="sn">3</div><b>確定して反映</b><p>新規・更新をまとめて登録</p></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><div class="ct">エクスポート</div></div>
+          <div class="card-b">
+            <div class="alert-row"><div><div class="an">商品マスタ（全SKU）</div><div class="as">1,248 件 ／ CSV</div></div><button class="btn aq" style="padding:6px 12px">出力</button></div>
+            <div class="alert-row"><div><div class="an">現在庫一覧</div><div class="as">倉庫別・カテゴリ別</div></div><button class="btn aq" style="padding:6px 12px">出力</button></div>
+            <div class="alert-row"><div><div class="an">入出庫履歴（期間指定）</div><div class="as">日付範囲を選んで出力</div></div><button class="btn aq" style="padding:6px 12px">出力</button></div>
+            <div class="alert-row"><div><div class="an">発注推奨リスト</div><div class="as">アラート対象のみ</div></div><button class="btn aq" style="padding:6px 12px">出力</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-h"><div class="ct">最近の取込履歴</div></div>
+        <table>
+          <thead><tr><th>日時</th><th>ファイル名</th><th class="r">行数</th><th class="r">成功</th><th class="r">エラー</th><th>担当</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">07/19 09:10</td><td class="mono">products_0719.csv</td><td class="r mono">248</td><td class="r mono" style="color:var(--ok)">246</td><td class="r mono" style="color:var(--danger)">2</td><td>田中</td></tr>
+            <tr><td class="mono">07/15 16:40</td><td class="mono">stock_update.csv</td><td class="r mono">1,120</td><td class="r mono" style="color:var(--ok)">1,120</td><td class="r mono">0</td><td>佐藤</td></tr>
+            <tr><td class="mono">07/10 11:02</td><td class="mono">new_items_jul.csv</td><td class="r mono">64</td><td class="r mono" style="color:var(--ok)">64</td><td class="r mono">0</td><td>田中</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== ROLES ===== -->
+    <section class="view" id="v-roles">
+      <div class="page-head">
+        <div>
+          <div class="pt">ユーザー・権限</div>
+          <div class="ps">役割ごとに操作できる範囲を設定</div>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>ユーザーを追加</button>
+      </div>
+
+      <div class="role-grid" style="margin-bottom:16px">
+        <div class="role">
+          <div class="rh"><div class="ri" style="background:var(--brand)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 7.7 8 10 4.6-2.3 8-5 8-10V6z"/></svg></div><div><b>管理者</b><span>すべての操作が可能</span></div></div>
+          <div class="perm y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>商品マスタの登録・編集・削除</div>
+          <div class="perm y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>入出庫の登録</div>
+          <div class="perm y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>CSV入出力</div>
+          <div class="perm y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>ユーザー・権限の管理</div>
+        </div>
+        <div class="role">
+          <div class="rh"><div class="ri" style="background:var(--ok)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9M14 17H5M17 3l3 3-3 3M7 21l-3-3 3-3"/></svg></div><div><b>担当者</b><span>日々の入出庫を担当</span></div></div>
+          <div class="perm y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>商品マスタの閲覧・編集</div>
+          <div class="perm y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>入出庫の登録</div>
+          <div class="perm y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>CSV出力</div>
+          <div class="perm n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>ユーザー・権限の管理</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><div class="ct">登録ユーザー</div><div class="cs">4 名</div></div>
+        <table>
+          <thead><tr><th>氏名</th><th>メール</th><th>役割</th><th>最終ログイン</th><th class="c">状態</th></tr></thead>
+          <tbody>
+            <tr><td class="pname">田中 管理者</td><td class="mono" style="font-size:12px">tanaka@example.co.jp</td><td><span class="pill out">管理者</span></td><td class="mono">07/19 14:30</td><td class="c"><span class="pill ok">有効</span></td></tr>
+            <tr><td class="pname">佐藤 花子</td><td class="mono" style="font-size:12px">sato@example.co.jp</td><td><span class="pill ok">担当者</span></td><td class="mono">07/19 13:42</td><td class="c"><span class="pill ok">有効</span></td></tr>
+            <tr><td class="pname">鈴木 一郎</td><td class="mono" style="font-size:12px">suzuki@example.co.jp</td><td><span class="pill ok">担当者</span></td><td class="mono">07/19 10:35</td><td class="c"><span class="pill ok">有効</span></td></tr>
+            <tr><td class="pname">高橋 みどり</td><td class="mono" style="font-size:12px">takahashi@example.co.jp</td><td><span class="pill ok">担当者</span></td><td class="mono">07/12 09:20</td><td class="c"><span class="pill warn">停止中</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== SETTINGS ===== -->
+    <section class="view" id="v-settings">
+      <div class="page-head">
+        <div>
+          <div class="pt">設定</div>
+          <div class="ps">在庫の下限・通知・倉庫などの基本設定</div>
+        </div>
+      </div>
+      <div class="cols">
+        <div class="card card-b pad">
+          <div class="ct" style="font-size:14px;font-weight:700;margin-bottom:14px">在庫アラート</div>
+          <div class="perm y" style="border-top:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>下限を下回ったら通知する</div>
+          <div class="perm y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>欠品時にメールで知らせる</div>
+          <div class="perm y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>発注推奨点数を自動計算（下限×2）</div>
+        </div>
+        <div class="card card-b pad">
+          <div class="ct" style="font-size:14px;font-weight:700;margin-bottom:14px">倉庫・拠点</div>
+          <div class="alert-row" style="padding-left:0;padding-right:0"><div><div class="an">本社倉庫</div><div class="as">既定の出荷元</div></div><span class="pill ok aq">稼働中</span></div>
+          <div class="alert-row" style="padding-left:0;padding-right:0"><div><div class="an">第二倉庫</div><div class="as">季節商品の保管</div></div><span class="pill ok aq">稼働中</span></div>
+        </div>
+      </div>
+      <div class="note" style="margin-left:0;margin-right:0;margin-top:16px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <div>将来的な機能追加（バーコード読取、複数倉庫間の移動、受発注連携など）は、この画面構成のまま拡張できる設計を想定しています。</div>
+      </div>
+    </section>
+
+    <div class="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      <div>これは画面構成イメージのサンプルです。表示データはすべてダミーで、実際の保存・送信は行いません。配色・項目・画面の増減は、業種や運用に合わせて調整します。</div>
+    </div>
+
+  </div>
+</div>
+
+<div class="ribbon">画面サンプル（デモ）</div>
+
+<script>
+  const links=document.querySelectorAll('.nav a');
+  const views=document.querySelectorAll('.view');
+  const crumb=document.getElementById('crumb');
+  const side=document.getElementById('side');
+  const labelMap={dash:'ダッシュボード',products:'商品マスタ',history:'入出庫履歴',alerts:'在庫アラート',csv:'CSV入出力',roles:'ユーザー・権限',settings:'設定'};
+
+  function go(key){
+    links.forEach(a=>a.classList.toggle('on',a.dataset.view===key));
+    views.forEach(v=>v.classList.toggle('on',v.id==='v-'+key));
+    crumb.textContent=labelMap[key]||'';
+    side.classList.remove('open');
+    document.querySelector('.main').scrollIntoView({block:'start'});
+  }
+
+  // nav + any element with data-view (incl. "見る→" links)
+  document.querySelectorAll('[data-view]').forEach(el=>{
+    el.addEventListener('click',e=>{e.preventDefault();go(el.dataset.view)});
+  });
+
+  // segmented toggles (visual only)
+  document.querySelectorAll('.seg').forEach(seg=>{
+    seg.querySelectorAll('button').forEach(b=>{
+      b.addEventListener('click',()=>{seg.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')});
+    });
+  });
+  // filter chips (visual only)
+  document.querySelectorAll('.toolbar').forEach(tb=>{
+    tb.querySelectorAll('.chip').forEach(c=>{
+      c.addEventListener('click',()=>{tb.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on')});
+    });
+  });
+  // mobile menu
+  document.getElementById('hamb').addEventListener('click',()=>side.classList.toggle('open'));
+</script>
+</body>
+</html>
